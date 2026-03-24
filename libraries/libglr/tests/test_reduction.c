@@ -1,11 +1,20 @@
 #include <glr/reduction.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static int tests_passed = 0;
 static int tests_failed = 0;
 
 #define ASSERT(cond, msg) \
     if (cond) { \
+        tests_passed++; \
+    } else { \
+        printf("FAILED: %s\n", msg); \
+        tests_failed++; \
+    }
+
+#define ASSERT_EQ(a, b, msg) \
+    if ((a) == (b)) { \
         tests_passed++; \
     } else { \
         printf("FAILED: %s\n", msg); \
@@ -22,8 +31,7 @@ static void print_test_name(const char *name) {
     printf("Testing: %s... ", name);
 }
 
-// Test 1: Create and destroy item set
-TEST(item_set_create_destroy) {
+static void test_item_set_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_item_set_t *set = glr_item_set_create();
@@ -33,8 +41,7 @@ TEST(item_set_create_destroy) {
     printf("PASSED\n");
 }
 
-// Test 2: Add items
-TEST(item_set_add) {
+static void test_item_set_add(void) {
     print_test_name("add");
     
     glr_item_set_t *set = glr_item_set_create();
@@ -55,9 +62,8 @@ TEST(item_set_add) {
     printf("PASSED\n");
 }
 
-// Test 3: Check contains
-TEST(item_set_contains) {
-    print_test_name("contains"); {
+static void test_item_set_contains(void) {
+    print_test_name("contains");
     
     glr_item_set_t *set = glr_item_set_create();
     ASSERT_NOT_NULL(set, "Failed to create item set");
@@ -74,8 +80,7 @@ TEST(item_set_contains) {
     printf("PASSED\n");
 }
 
-// Test 4: Duplicate items
-TEST(item_set_duplicate) {
+static void test_item_set_duplicate(void) {
     print_test_name("duplicate");
     
     glr_item_set_t *set = glr_item_set_create();
@@ -94,8 +99,7 @@ TEST(item_set_duplicate) {
     printf("PASSED\n");
 }
 
-// Test 5: Create and destroy reduction
-TEST(reduction_create_destroy) {
+static void test_reduction_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_reduction_t *red = glr_reduction_create(5, 10);
@@ -108,8 +112,7 @@ TEST(reduction_create_destroy) {
     printf("PASSED\n");
 }
 
-// Test 6: Reduction helpers
-TEST(reduction_helpers) {
+static void test_reduction_helpers(void) {
     print_test_name("helpers");
     
     glr_reduction_t *red = glr_reduction_create(42, 100);
@@ -121,16 +124,15 @@ TEST(reduction_helpers) {
     printf("PASSED\n");
 }
 
-// Test 7: NULL item set
-TEST(item_set_null) {
+static void test_item_set_null(void) {
     print_test_name("null");
     
-    ASSERT(!glr_item_set_contains(NULL, (glr_item_t){0, 0, 0}), "NULL should not contain");
+    glr_item_t item = {0, 0, 0};
+    ASSERT(!glr_item_set_contains(NULL, item), "NULL should not contain");
     printf("PASSED\n");
 }
 
-// Test 8: Item helpers
-TEST(item_helpers) {
+static void test_item_helpers(void) {
     print_test_name("item_helpers");
     
     glr_item_t item = {5, 10, 20};

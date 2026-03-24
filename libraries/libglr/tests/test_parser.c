@@ -1,12 +1,21 @@
-#include <glr/parser.h>
+#include <glr/glr.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static int tests_passed = 0;
 static int tests_failed = 0;
 
 #define ASSERT(cond, msg) \
     if (cond) { \
+        tests_passed++; \
+    } else { \
+        printf("FAILED: %s\n", msg); \
+        tests_failed++; \
+    }
+
+#define ASSERT_EQ(a, b, msg) \
+    if ((a) == (b)) { \
         tests_passed++; \
     } else { \
         printf("FAILED: %s\n", msg); \
@@ -23,8 +32,7 @@ static void print_test_name(const char *name) {
     printf("Testing: %s... ", name);
 }
 
-// Test 1: Create and destroy parser
-TEST(parser_create_destroy) {
+static void test_parser_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -38,8 +46,7 @@ TEST(parser_create_destroy) {
     printf("PASSED\n");
 }
 
-// Test 2: Parser with NULL grammar
-TEST(parser_null_grammar) {
+static void test_parser_null_grammar(void) {
     print_test_name("null_grammar");
     
     glr_parser_t *parser = glr_parser_create(NULL);
@@ -47,8 +54,7 @@ TEST(parser_null_grammar) {
     printf("PASSED\n");
 }
 
-// Test 3: Parser reset
-TEST(parser_reset) {
+static void test_parser_reset(void) {
     print_test_name("reset");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -65,8 +71,7 @@ TEST(parser_reset) {
     printf("PASSED\n");
 }
 
-// Test 4: Parse function
-TEST(parser_parse) {
+static void test_parser_parse(void) {
     print_test_name("parse");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -78,7 +83,6 @@ TEST(parser_parse) {
     const char *input = "test";
     glr_parse_result_t result = glr_parse(parser, input, strlen(input));
     
-    // Parse will fail (no grammar rules), but should not crash
     ASSERT_NOT_NULL(parser, "Parser should be valid");
     
     glr_parser_destroy(parser);
@@ -86,8 +90,7 @@ TEST(parser_parse) {
     printf("PASSED\n");
 }
 
-// Test 5: NULL parse
-TEST(parser_parse_null) {
+static void test_parser_parse_null(void) {
     print_test_name("parse_null");
     
     glr_parser_t *parser = glr_parser_create(NULL);
@@ -99,8 +102,7 @@ TEST(parser_parse_null) {
     printf("PASSED\n");
 }
 
-// Test 6: User data
-TEST(parser_user_data) {
+static void test_parser_user_data(void) {
     print_test_name("user_data");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -120,8 +122,7 @@ TEST(parser_user_data) {
     printf("PASSED\n");
 }
 
-// Test 7: Error tracking
-TEST(parser_error) {
+static void test_parser_error(void) {
     print_test_name("error");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -138,8 +139,7 @@ TEST(parser_error) {
     printf("PASSED\n");
 }
 
-// Test 8: Forest access
-TEST(parser_forest) {
+static void test_parser_forest(void) {
     print_test_name("forest");
     
     glr_grammar_t *grammar = glr_grammar_create();
@@ -156,8 +156,7 @@ TEST(parser_forest) {
     printf("PASSED\n");
 }
 
-// Test 9: Version info
-TEST(parser_version) {
+static void test_parser_version(void) {
     print_test_name("version");
     
     const char *version = glr_version();

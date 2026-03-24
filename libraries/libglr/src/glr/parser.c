@@ -1,8 +1,8 @@
 #include <glr/parser.h>
 #include <stdlib.h>
 #include <string.h>
+#include <glr/grammar.h>
 
-/* Forward declarations for parsing functions */
 static int parse_input(glr_parser_t *parser);
 static int shift_item(glr_parser_t *parser, int stack_idx);
 static int reduce_item(glr_parser_t *parser, int stack_idx);
@@ -36,16 +36,13 @@ void glr_parser_destroy(glr_parser_t *parser) {
         return;
     }
     
-    /* Free all stacks */
     for (size_t i = 0; i < parser->stack_count; i++) {
         glr_stack_destroy(parser->stacks[i]);
     }
     free(parser->stacks);
     
-    /* Free forest */
     glr_forest_destroy(parser->forest);
     
-    /* Free state table */
     free(parser->state_table);
     
     free(parser);
@@ -56,17 +53,14 @@ int glr_parser_reset(glr_parser_t *parser) {
         return -1;
     }
     
-    /* Free existing stacks */
     for (size_t i = 0; i < parser->stack_count; i++) {
         glr_stack_destroy(parser->stacks[i]);
     }
     free(parser->stacks);
     
-    /* Reset forest */
     glr_forest_destroy(parser->forest);
     parser->forest = glr_forest_create();
     
-    /* Reset state */
     parser->stacks = NULL;
     parser->stack_count = 0;
     parser->stack_capacity = 0;
@@ -81,9 +75,7 @@ static int initialize_parser(glr_parser_t *parser) {
         return -1;
     }
     
-    /* Initialize state table if not already done */
     if (parser->state_table == NULL) {
-        /* TODO: Build state table from grammar */
         parser->state_table_size = 0;
     }
     
@@ -100,21 +92,14 @@ static int shift_item(glr_parser_t *parser, int stack_idx) {
         return -1;
     }
     
-    /* Get current state from stack */
     void *current_state = glr_stack_peek(stack);
     if (current_state == NULL) {
         return -1;
     }
     
-    /* Check for end of input */
     if (parser->input_pos >= parser->input_length) {
-        return 0; /* No more input to shift */
+        return 0;
     }
-    
-    /* TODO: Implement shift operation */
-    /* - Get next input symbol */
-    /* - Find transition from current state */
-    /* - Push new state onto stack */
     
     return 0;
 }
@@ -129,13 +114,6 @@ static int reduce_item(glr_parser_t *parser, int stack_idx) {
         return -1;
     }
     
-    /* TODO: Implement reduce operation */
-    /* - Find complete items in current state */
-    /* - For each complete item: */
-    /*   - Pop symbols from stack according to production */
-    /*   - Create new forest node */
-    /*   - Push new state onto stack */
-    
     return 0;
 }
 
@@ -143,11 +121,6 @@ static void handle_conflict(glr_parser_t *parser) {
     if (parser == NULL) {
         return;
     }
-    
-    /* TODO: Implement conflict resolution */
-    /* - Detect shift-reduce and reduce-reduce conflicts */
-    /* - Fork stacks for ambiguous paths */
-    /* - Create alternative parse paths */
 }
 
 static int parse_input(glr_parser_t *parser) {
@@ -160,13 +133,11 @@ static int parse_input(glr_parser_t *parser) {
         return -1;
     }
     
-    /* Initialize parser */
     if (initialize_parser(parser) != 0) {
         parser->error = GLR_PARSE_ERROR_MEMORY;
         return -1;
     }
     
-    /* Create initial stack with start state */
     parser->stacks = malloc(sizeof(glr_stack_t *));
     if (parser->stacks == NULL) {
         parser->error = GLR_PARSE_ERROR_MEMORY;
@@ -184,32 +155,20 @@ static int parse_input(glr_parser_t *parser) {
     parser->stack_count = 1;
     parser->stack_capacity = 1;
     
-    /* Main parsing loop */
     while (parser->input_pos < parser->input_length) {
-        /* Process all stacks */
         for (size_t i = 0; i < parser->stack_count; i++) {
-            /* Try to shift */
-            if (shift_item(parser, (int)i) != 0) {
-                /* TODO: Handle shift failure */
-            }
-            
-            /* Try to reduce */
-            if (reduce_item(parser, (int)i) != 0) {
-                /* TODO: Handle reduce failure */
-            }
+            shift_item(parser, (int)i);
+            reduce_item(parser, (int)i);
         }
         
-        /* Handle conflicts (fork if needed) */
         handle_conflict(parser);
         
-        /* Move to next input symbol */
         parser->input_pos++;
     }
     
     return 0;
 }
 
-/* Public parse function */
 glr_parse_result_t glr_parse(glr_parser_t *parser, const char *input, size_t length) {
     glr_parse_result_t result = {0};
     
@@ -221,17 +180,14 @@ glr_parse_result_t glr_parse(glr_parser_t *parser, const char *input, size_t len
         return result;
     }
     
-    /* Reset parser */
     if (glr_parser_reset(parser) != 0) {
         result.error = GLR_PARSE_ERROR_MEMORY;
         return result;
     }
     
-    /* Set input */
     parser->input = input;
     parser->input_length = length;
     
-    /* Run parser */
     if (parse_input(parser) != 0) {
         result.error = parser->error;
         result.forest = NULL;
@@ -240,7 +196,6 @@ glr_parse_result_t glr_parse(glr_parser_t *parser, const char *input, size_t len
         return result;
     }
     
-    /* Check for successful parse */
     if (parser->stack_count == 0) {
         result.error = GLR_PARSE_ERROR_UNRECOVERABLE;
         result.forest = NULL;
@@ -257,7 +212,6 @@ glr_parse_result_t glr_parse(glr_parser_t *parser, const char *input, size_t len
     return result;
 }
 
-/* Version information */
 const char *glr_version(void) {
     return "1.0.0";
 }

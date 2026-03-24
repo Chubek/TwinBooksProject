@@ -33,6 +33,7 @@
 #include "forest.h"
 #include "reduction.h"
 #include "graph.h"
+#include "parser.h"
 
 #ifdef __cplusplus
 extern "C" {

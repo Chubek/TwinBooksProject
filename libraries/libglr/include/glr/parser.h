@@ -145,4 +145,7 @@ static inline size_t glr_parser_stack_count(glr_parser_t *parser) {
 }
 #endif
 
+const char *glr_version(void);
+const char *glr_name(void);
+
 #endif /* GLR_PARSER_H */
