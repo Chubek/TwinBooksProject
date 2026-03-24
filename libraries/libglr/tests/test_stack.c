@@ -1,12 +1,20 @@
 #include <glr/stack.h>
 #include <stdio.h>
-#include <assert.h>
+#include <stdlib.h>
 
 static int tests_passed = 0;
 static int tests_failed = 0;
 
 #define ASSERT(cond, msg) \
     if (cond) { \
+        tests_passed++; \
+    } else { \
+        printf("FAILED: %s\n", msg); \
+        tests_failed++; \
+    }
+
+#define ASSERT_EQ(a, b, msg) \
+    if ((a) == (b)) { \
         tests_passed++; \
     } else { \
         printf("FAILED: %s\n", msg); \
@@ -23,19 +31,18 @@ static void print_test_name(const char *name) {
     printf("Testing: %s... ", name);
 }
 
-// Test 1: Create and destroy stack
-TEST(stack_create_destroy) {
+static void test_stack_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_stack_t *stack = glr_stack_create();
     ASSERT_NOT_NULL(stack, "Failed to create stack");
     
     glr_stack_destroy(stack);
+    
     printf("PASSED\n");
 }
 
-// Test 2: Push and pop
-TEST(stack_push_pop) {
+static void test_stack_push_pop(void) {
     print_test_name("push_pop");
     
     glr_stack_t *stack = glr_stack_create();
@@ -43,7 +50,6 @@ TEST(stack_push_pop) {
     
     void *data[5] = {(void*)1, (void*)2, (void*)3, (void*)4, (void*)5};
     
-    // Push items
     for (int i = 0; i < 5; i++) {
         int ret = glr_stack_push(stack, data[i]);
         ASSERT_EQ(ret, 0, "Push should succeed");
@@ -51,7 +57,6 @@ TEST(stack_push_pop) {
     
     ASSERT_EQ(glr_stack_height(stack), 5, "Stack height should be 5");
     
-    // Pop items
     for (int i = 4; i >= 0; i--) {
         void *item = glr_stack_pop(stack);
         ASSERT_NOT_NULL(item, "Should pop item");
@@ -64,8 +69,7 @@ TEST(stack_push_pop) {
     printf("PASSED\n");
 }
 
-// Test 3: Peek
-TEST(stack_peek) {
+static void test_stack_peek(void) {
     print_test_name("peek");
     
     glr_stack_t *stack = glr_stack_create();
@@ -84,8 +88,7 @@ TEST(stack_peek) {
     printf("PASSED\n");
 }
 
-// Test 4: Get by height
-TEST(stack_get) {
+static void test_stack_get(void) {
     print_test_name("get");
     
     glr_stack_t *stack = glr_stack_create();
@@ -110,8 +113,7 @@ TEST(stack_get) {
     printf("PASSED\n");
 }
 
-// Test 5: Fork
-TEST(stack_fork) {
+static void test_stack_fork(void) {
     print_test_name("fork");
     
     glr_stack_t *stack = glr_stack_create();
@@ -123,7 +125,6 @@ TEST(stack_fork) {
     glr_stack_push(stack, data[1]);
     glr_stack_push(stack, data[2]);
     
-    // Fork at height 1
     glr_stack_t *fork = glr_stack_fork(stack, 1);
     ASSERT_NOT_NULL(fork, "Failed to fork stack");
     
@@ -132,7 +133,6 @@ TEST(stack_fork) {
     void *forked_item = glr_stack_get(fork, 0);
     ASSERT_EQ(forked_item, data[0], "Fork should have original items");
     
-    // Fork should be independent
     void *new_data = (void*)999;
     glr_stack_push(fork, new_data);
     ASSERT_EQ(glr_stack_height(fork), 2, "Fork height should be 2");
@@ -143,8 +143,7 @@ TEST(stack_fork) {
     printf("PASSED\n");
 }
 
-// Test 6: Empty stack
-TEST(stack_empty) {
+static void test_stack_empty(void) {
     print_test_name("empty");
     
     glr_stack_t *stack = glr_stack_create();
@@ -160,8 +159,7 @@ TEST(stack_empty) {
     printf("PASSED\n");
 }
 
-// Test 7: NULL stack
-TEST(stack_null) {
+static void test_stack_null(void) {
     print_test_name("null");
     
     ASSERT_NULL(glr_stack_peek(NULL), "NULL stack peek should return NULL");

@@ -2,6 +2,7 @@
 #define GLR_FORK_H
 
 #include <stddef.h>
+#include <stdbool.h>
 
 /**
  * @file fork.h

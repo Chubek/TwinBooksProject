@@ -18,12 +18,19 @@ static int tests_failed = 0;
 #define ASSERT_NOT_NULL(ptr, msg) \
     ASSERT((ptr) != NULL, msg)
 
+#define ASSERT_EQ(a, b, msg) \
+    if ((a) == (b)) { \
+        tests_passed++; \
+    } else { \
+        printf("FAILED: %s\n", msg); \
+        tests_failed++; \
+    }
+
 static void print_test_name(const char *name) {
     printf("Testing: %s... ", name);
 }
 
-// Test 1: Create and destroy fork
-TEST(fork_create_destroy) {
+static void test_fork_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_fork_t *fork = glr_fork_create(5);
@@ -35,21 +42,19 @@ TEST(fork_create_destroy) {
     printf("PASSED\n");
 }
 
-// Test 2: NULL fork
-TEST(fork_null) {
+static void test_fork_null(void) {
     print_test_name("null");
     
     ASSERT_NULL(glr_fork_next(NULL), "NULL fork next should be NULL");
     ASSERT(!glr_fork_has_context(NULL), "NULL fork should not have context");
     ASSERT_NULL(glr_fork_get_context(NULL), "NULL fork context should be NULL");
     
-    glr_fork_set_context(NULL, (void*)1); /* Should not crash */
+    glr_fork_set_context(NULL, (void*)1);
     
     printf("PASSED\n");
 }
 
-// Test 3: Context management
-TEST(fork_context) {
+static void test_fork_context(void) {
     print_test_name("context");
     
     glr_fork_t *fork = glr_fork_create(3);
@@ -68,14 +73,12 @@ TEST(fork_context) {
     printf("PASSED\n");
 }
 
-// Test 4: Fork chain
-TEST(fork_chain) {
+static void test_fork_chain(void) {
     print_test_name("chain");
     
     glr_fork_t *fork1 = glr_fork_create(0);
     glr_fork_t *fork2 = glr_fork_create(1);
     
-    // Create chain: fork1 -> fork2
     fork1->next = fork2;
     
     ASSERT_EQ(glr_fork_next(fork1), fork2, "Next fork should be fork2");

@@ -1,5 +1,6 @@
 #include <glr/forest.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static int tests_passed = 0;
 static int tests_failed = 0;
@@ -18,12 +19,19 @@ static int tests_failed = 0;
 #define ASSERT_NOT_NULL(ptr, msg) \
     ASSERT((ptr) != NULL, msg)
 
+#define ASSERT_EQ(a, b, msg) \
+    if ((a) == (b)) { \
+        tests_passed++; \
+    } else { \
+        printf("FAILED: %s\n", msg); \
+        tests_failed++; \
+    }
+
 static void print_test_name(const char *name) {
     printf("Testing: %s... ", name);
 }
 
-// Test 1: Create and destroy forest
-TEST(forest_create_destroy) {
+static void test_forest_create_destroy(void) {
     print_test_name("create_destroy");
     
     glr_forest_t *forest = glr_forest_create();
@@ -33,8 +41,7 @@ TEST(forest_create_destroy) {
     printf("PASSED\n");
 }
 
-// Test 2: Get/create node
-TEST(forest_get_node) {
+static void test_forest_get_node(void) {
     print_test_name("get_node");
     
     glr_forest_t *forest = glr_forest_create();
@@ -45,11 +52,9 @@ TEST(forest_get_node) {
     ASSERT_EQ(node->type, GLR_NODE_TERMINAL, "Node type should be terminal");
     ASSERT_EQ(node->symbol_id, 1, "Symbol ID should be 1");
     
-    // Get same node again (should return existing)
     glr_forest_node_t *node2 = glr_forest_get_node(forest, GLR_NODE_TERMINAL, 1, 0);
     ASSERT_EQ(node, node2, "Should return same node");
     
-    // Create non-terminal node
     glr_forest_node_t *nonterm = glr_forest_get_node(forest, GLR_NODE_NONTERMINAL, 2, 0);
     ASSERT_NOT_NULL(nonterm, "Should create non-terminal node");
     
@@ -57,8 +62,7 @@ TEST(forest_get_node) {
     printf("PASSED\n");
 }
 
-// Test 3: Add child to non-terminal
-TEST(forest_add_child) {
+static void test_forest_add_child(void) {
     print_test_name("add_child");
     
     glr_forest_t *forest = glr_forest_create();
@@ -79,8 +83,7 @@ TEST(forest_add_child) {
     printf("PASSED\n");
 }
 
-// Test 4: Add edge
-TEST(forest_add_edge) {
+static void test_forest_add_edge(void) {
     print_test_name("add_edge");
     
     glr_forest_t *forest = glr_forest_create();
@@ -105,8 +108,7 @@ TEST(forest_add_edge) {
     printf("PASSED\n");
 }
 
-// Test 5: Node type helpers
-TEST(forest_node_helpers) {
+static void test_forest_node_helpers(void) {
     print_test_name("node_helpers");
     
     glr_forest_t *forest = glr_forest_create();
@@ -124,8 +126,7 @@ TEST(forest_node_helpers) {
     printf("PASSED\n");
 }
 
-// Test 6: NULL forest
-TEST(forest_null) {
+static void test_forest_null(void) {
     print_test_name("null");
     
     ASSERT_NULL(glr_forest_get_node(NULL, GLR_NODE_TERMINAL, 1, 0), "NULL forest get_node");
