@@ -3,10 +3,10 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "grammar.h"
-#include "stack.h"
-#include "forest.h"
-#include "reduction.h"
+#include <glr/grammar.h>
+#include <glr/stack.h>
+#include <glr/forest.h>
+#include <glr/reduction.h>
 
 /**
  * @file parser.h
