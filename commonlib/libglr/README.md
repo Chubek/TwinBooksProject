@@ -1,6 +1,6 @@
 # LibGLR: Generalized LR Parser Library
 
-**Part of the TwinBooks Project**
+**Part of the TwinBooks Project, See PROJECT.md**
 
 LibGLR is a minimal C library for implementing Generalized LR (GLR) parsers. It provides facilities for:
 
