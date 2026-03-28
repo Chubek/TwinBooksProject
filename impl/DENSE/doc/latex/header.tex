@@ -1,0 +1,59 @@
+% docs/header.tex
+\documentclass[oneside,a4paper]{book}
+
+% Required Packages
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% Doxygen specific packages are automatically appended after this header by Doxygen
+% \usepackage{doxygen} (handled internally)
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={$projectname Documentation},
+}
+
+\begin{document}
+
+% Custom Title Page
+\begin{titlepage}
+    \vspace*{4cm}
+    \begin{center}
+        \Huge \textbf{$projectname} \\
+        \vspace{0.5cm}
+        \LARGE $projectbrief \\
+        \vspace{1.5cm}
+        \Large \textbf{API \& Engine Documentation} \\
+        \vspace{2cm}
+        \large Version: $projectnumber \\
+        \vfill
+        \large Generated on: \\
+        \textbf{2026/03/28} (Gregorian) \\
+        \textbf{1405/01/08} (Jalali) \\
+        \vspace{1cm}
+        \normalsize Powered by Doxygen $doxygenversion
+    \end{center}
+\end{titlepage}
+
+\cleardoublepage
+\pagenumbering{roman}
+\tableofcontents
+\cleardoublepage
+\pagenumbering{arabic}
+
+% Setup page headers/footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{$projectname}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+% Doxygen chapters will begin immediately after this
