@@ -1,0 +1,12 @@
+prefix=${pcfiledir}/../..
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: libatn
+Description: Portable ISO C11 Augmented Transition Network runtime library
+Version: 0.1.0
+URL: https://example.com/libatn
+Requires:
+Libs: -L${libdir} -llibatn
+Cflags: -I${includedir}
